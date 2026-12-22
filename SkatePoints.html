@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkatePoints | 演技構成シミュレーター</title>
+<style>*{box-sizing:border-box}
+:root{font:14px/1.55 "Segoe UI","Yu Gothic UI",sans-serif;color:#142942;background:#eff4f8;font-variant-numeric:tabular-nums;--line:#dce5ed;--blue:#1556ce}
+body,h2{margin:0}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main{width:min(1100px,94%);margin:auto}
+nav,.bar,strong,.field,.arrows,.tabs{display:flex;align-items:center;gap:9px}
+nav{height:68px}
+strong{letter-spacing:-1px;font-size:23px;margin-right:auto}
+svg{color:var(--blue)}
+small,footer,.headings,label{color:#566d83;font-size:12px}
+button,input,select,textarea{font:inherit;border:1px solid #d3dfea;border-radius:9px;background:white;color:inherit;padding:8px 12px;min-width:0}
+button,select{cursor:pointer}
+button{font-weight:600;white-space:nowrap}
+button:hover{background:#edf4ff;color:#114db9}
+button:disabled{opacity:.35;cursor:default}
+input:focus,select:focus,button:focus-visible{outline:2px solid #639bfa}
+.primary,.active,.primary:hover{background:var(--blue);color:white;border-color:var(--blue)}
+main>.bar{margin:24px 0 16px}
+#plans{font-weight:700;font-size:19px;margin-right:auto;max-width:60%;background:transparent;border:0;padding-left:0}
+section,dialog{background:white;border-radius:18px;padding:21px;border:1px solid var(--line);box-shadow:0 4px 12px #27416105}
+.hero{overflow:hidden;isolation:isolate;position:relative;background:linear-gradient(110deg,#102442,#123463 62%,#115589);color:white;display:grid;grid-template-columns:1fr 1.6fr 1.25fr;align-items:center;gap:4%;padding:26px 32px;margin-bottom:20px}
+.hero:before,.hero:after{content:"";position:absolute;inset:-150% 40% 25% -8%;border:1px solid #65caff38;border-radius:50%;transform:rotate(-26deg);z-index:-1;box-shadow:0 0 0 13px #7bddff09,0 0 0 30px #83eaff09}
+.hero:after{inset:10% -15% -150% 28%;transform:rotate(-17deg)}
+.hero small,#split,#delta{color:#c8def9;font-size:13px}
+#score{font-size:54px;letter-spacing:-2px;font-weight:650;line-height:1.15}
+#split{display:flex;justify-content:space-between;gap:8px}
+#split b{display:block;color:white;font-size:23px}
+#goal{font-weight:bold}
+progress{appearance:none;width:100%;height:7px;border:none;border-radius:10px;overflow:hidden;margin:10px 0;background:#ffffff29;accent-color:#6beacc}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:#67ead2}
+#delta{overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+aside{display:grid;gap:16px}
+h2{font-size:17px}
+.bar>:last-child{margin-left:auto}
+#list{margin-top:15px}
+.row{display:grid;grid-template-columns:25px minmax(85px,1fr) 60px 70px 60px 60px 68px;gap:7px;align-items:center;text-align:center;min-height:57px;border-bottom:1px solid #e7eef3}
+.headings{min-height:34px;background:#f4f7fa;border-radius:7px;border:0}
+.row>:nth-child(2){text-align:left}
+.code{padding:9px 0;border:none;font-size:15px;white-space:normal;overflow-wrap:anywhere}
+.code:before{content:"";display:inline-block;height:10px;width:5px;border-radius:4px;margin-right:8px;background:#4686ff}
+.type1 .code:before{background:#8f69eb}
+.type2 .code:before{background:#14b7a2}
+.row select{padding:5px 7px;width:100%}
+.arrows{gap:2px}
+.arrows button{border:0;padding:4px 8px;font-size:17px}
+.pos,#pcs{color:#007867}
+.neg,#deleteRow{color:#ad3545}
+.foot{margin-top:16px}
+label{display:block;margin-top:13px;font-weight:600}
+label input:not([type=checkbox]),label select,textarea{display:block;width:100%;color:#182f49;font-weight:500;font-size:14px;margin-top:5px}
+.pair,.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair>*{min-width:0}
+.field{justify-content:space-between;font-size:13px;margin:10px 0}
+.field input[type=number],.field select{width:88px;text-align:right;margin:0}
+footer{text-align:center;padding:24px 0}
+dialog{width:min(430px,96%);color:inherit}
+dialog::backdrop{background:#071c3a88;backdrop-filter:blur(3px)}
+.tabs{grid-template-columns:repeat(3,1fr);margin-top:18px;gap:4px}
+.tabs button{padding:9px 3px}
+#preview,textarea{padding:14px;background:#edf5ff;border-radius:9px;margin:15px 0;color:#174781}
+.empty{text-align:center;padding:30px 0}
+@media(max-width:980px){
+.layout{grid-template-columns:1fr}
+aside{grid-template-columns:1fr 1fr}
+.hero{grid-template-columns:1fr 1.7fr;gap:14px}
+.hero>:last-child{grid-column:1/-1}
+}
+@media(max-width:650px){
+body{font-size:13px}
+aside{grid-template-columns:1fr}
+nav{height:60px;gap:5px}
+strong{font-size:18px;gap:3px}
+svg{width:25px}
+#status{font-size:10px;max-width:90px}
+section,dialog{padding:13px;border-radius:13px}
+button{padding:8px}
+main>.bar{margin:12px 0;gap:4px}
+#plans{font-size:15px;flex:1}
+.hero{padding:17px;grid-template-columns:1fr 1.7fr;margin-bottom:12px;gap:10px}
+#score{font-size:32px}
+#split b{font-size:16px}
+.hero small,#split{font-size:10px}
+.layout{gap:12px}
+.row{grid-template-columns:minmax(64px,1fr) 40px 52px 46px 42px 50px;gap:2px;font-size:12px}
+.row>:first-child{display:none}
+.row select{padding:8px 0}
+.code{font-size:13px}
+.code:before{width:3px;margin-right:3px}
+.arrows button{padding:6px 4px}
+.arrows{gap:0}
+.headings{font-size:10px}
+label input:not([type=checkbox]),label select{font-size:16px}
+}
+@media(max-width:375px){
+.row{grid-template-columns:minmax(55px,1fr) 42px 50px 42px 48px}
+.row>:nth-child(5){display:none}
+.hero{grid-template-columns:1fr}
+.bar{gap:4px}
+}
+@media print{
+header,button:not(.code),.arrows,footer,progress,#counts,.headings span:last-child{display:none}
+.layout{display:block}aside{grid-template-columns:1fr 1fr}
+.hero,.hero small,#split,#split b,#delta{background:white;color:black}
+.row{min-height:36px;break-inside:avoid}
+section{padding:8px}main{width:100%}
+}
+</style>
+<body>
+<header><nav><strong><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 27Q19 -1 34 8C43 16 3 22 8 31Q14 39 37 19"/><path d="M4 34L34 4" stroke-width="1.6"/></svg>SkatePoints</strong><small id="status"></small><button id="share">共有・出力</button></nav></header>
+<main>
+<div class="bar"><select id="plans" aria-label="構成を切り替える"></select><button id="duplicate">複製</button><button id="newPlan">＋ 新規</button><button id="remove">削除</button></div>
+<section class="hero">
+<div><small>予想スコア　/　TOTAL</small><div id="score" aria-live="polite"></div></div>
+<div id="split"></div>
+<div><div id="goal"></div><progress id="meter" max="100"></progress><div id="delta"></div></div>
+</section>
+<div class="layout">
+<section><div class="bar"><h2>演技構成</h2><small id="counts"></small><button class="primary" id="add">＋ 要素を追加</button></div>
+<div id="list"></div>
+<div class="bar foot"><button id="undo">↶ 元に戻す</button><button id="sample">構成例を追加</button><b id="tes"></b></div></section>
+<aside>
+<section><h2>プログラム設定</h2>
+<label>構成名<input maxlength="45" id="name"></label>
+<div class="pair"><label>目標点<input id="target" type="number" min="0" max="999" step=".01"></label><label>減点合計<input id="loss" type="number" min="0" max="99" step=".01"></label></div>
+<label>比較する構成<select id="compare"></select></label></section>
+<section><div class="bar"><h2>演技構成点</h2><b id="pcs"></b></div>
+<div id="fields"></div><label class="field">PCS 係数<input type="number" min=".01" max="10" step=".01" id="factor" list="factors"></label>
+<datalist id="factors"><option>1.2</option><option>1.5</option><option>1.8</option><option>2.66</option><option>3.33</option></datalist>
+<small>係数・後半加点・減点は大会要項に合わせて設定してください。</small></section>
+</aside></div>
+<footer>2026–27 シングル用の試算　·　ISU Communication 2786 抜粋<br>GOE は代表値を使用。規定違反、重複、転倒などは自動判定しません。構成はこのブラウザ内に保存されます。</footer>
+</main>
+<dialog id="editor"><div class="bar"><h2 id="title"></h2><button data-close>閉じる</button></div>
+<div class="tabs" id="tabs"></div><div id="choices"></div>
+<label id="bonusLabel"><input type="checkbox" id="bonus"> 後半ジャンプ × 1.1</label>
+<label class="field">GOE<select id="grade"></select></label>
+<div id="preview"></div><div class="bar"><button id="deleteRow">要素を削除</button><button class="primary" id="apply">決定</button></div></dialog>
+<dialog id="output"><div class="bar"><h2>共有・出力</h2><button data-close>閉じる</button></div>
+<textarea readonly id="report" rows="10"></textarea><div class="bar"><button id="copy">文章をコピー</button><button id="print">印刷 / PDF</button></div>
+<p>編集できる構成データ</p><div class="bar"><button id="download">JSON 保存</button><button id="openFile">JSON 読込</button></div><input id="file" hidden type="file" accept=".json"></dialog>
+<script>// ISU 2786, singles subset. Hundredths of a point, GOE -5 through +5.
+const scale = {
+  "Eu": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1T": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "1S": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "1Lo": [-25, -20, -15, -10, -5, 50, 5, 10, 15, 20, 25],
+  "1F": [-25, -20, -15, -10, -5, 50, 5, 10, 15, 20, 25],
+  "1Lz": [-30, -24, -18, -12, -6, 60, 6, 12, 18, 24, 30],
+  "1T<": [-16, -13, -10, -6, -3, 32, 3, 6, 10, 13, 16],
+  "1S<": [-16, -13, -10, -6, -3, 32, 3, 6, 10, 13, 16],
+  "1Lo<": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "1F<": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "1Lz<": [-24, -19, -14, -10, -5, 48, 5, 10, 14, 19, 24],
+  "1T<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1S<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1Lo<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1F<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1Lz<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1Fe": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "1Fe<": [-15, -12, -9, -6, -3, 30, 3, 6, 9, 12, 15],
+  "1Fe<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1Lze": [-24, -19, -14, -10, -5, 48, 5, 10, 14, 19, 24],
+  "1Lze<": [-18, -14, -11, -7, -4, 36, 4, 7, 11, 14, 18],
+  "1Lze<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "1A": [-55, -44, -33, -22, -11, 110, 11, 22, 33, 44, 55],
+  "2T": [-65, -52, -39, -26, -13, 130, 13, 26, 39, 52, 65],
+  "2S": [-65, -52, -39, -26, -13, 130, 13, 26, 39, 52, 65],
+  "2Lo": [-85, -68, -51, -34, -17, 170, 17, 34, 51, 68, 85],
+  "2F": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "2Lz": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "1A<": [-44, -35, -26, -18, -9, 88, 9, 18, 26, 35, 44],
+  "2T<": [-52, -42, -31, -21, -10, 104, 10, 21, 31, 42, 52],
+  "2S<": [-52, -42, -31, -21, -10, 104, 10, 21, 31, 42, 52],
+  "2Lo<": [-68, -54, -41, -27, -14, 136, 14, 27, 41, 54, 68],
+  "2F<": [-72, -58, -43, -29, -14, 144, 14, 29, 43, 58, 72],
+  "2Lz<": [-84, -67, -50, -34, -17, 168, 17, 34, 50, 67, 84],
+  "1A<<": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  "2T<<": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "2S<<": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "2Lo<<": [-25, -20, -15, -10, -5, 50, 5, 10, 15, 20, 25],
+  "2F<<": [-25, -20, -15, -10, -5, 50, 5, 10, 15, 20, 25],
+  "2Lz<<": [-30, -24, -18, -12, -6, 60, 6, 12, 18, 24, 30],
+  "2Fe": [-72, -58, -43, -29, -14, 144, 14, 29, 43, 58, 72],
+  "2Fe<": [-54, -43, -32, -22, -11, 108, 11, 22, 32, 43, 54],
+  "2Fe<<": [-20, -16, -12, -8, -4, 40, 4, 8, 12, 16, 20],
+  "2Lze": [-84, -67, -50, -34, -17, 168, 17, 34, 50, 67, 84],
+  "2Lze<": [-63, -50, -38, -25, -13, 126, 13, 25, 38, 50, 63],
+  "2Lze<<": [-24, -19, -14, -10, -5, 48, 5, 10, 14, 19, 24],
+  "2A": [-165, -132, -99, -66, -33, 330, 33, 66, 99, 132, 165],
+  "3T": [-210, -168, -126, -84, -42, 420, 42, 84, 126, 168, 210],
+  "3S": [-215, -172, -129, -86, -43, 430, 43, 86, 129, 172, 215],
+  "3Lo": [-245, -196, -147, -98, -49, 490, 49, 98, 147, 196, 245],
+  "3F": [-265, -212, -159, -106, -53, 530, 53, 106, 159, 212, 265],
+  "3Lz": [-295, -236, -177, -118, -59, 590, 59, 118, 177, 236, 295],
+  "2A<": [-132, -106, -79, -53, -26, 264, 26, 53, 79, 106, 132],
+  "3T<": [-168, -134, -101, -67, -34, 336, 34, 67, 101, 134, 168],
+  "3S<": [-172, -138, -103, -69, -34, 344, 34, 69, 103, 138, 172],
+  "3Lo<": [-196, -157, -118, -78, -39, 392, 39, 78, 118, 157, 196],
+  "3F<": [-212, -170, -127, -85, -42, 424, 42, 85, 127, 170, 212],
+  "3Lz<": [-236, -189, -142, -94, -47, 472, 47, 94, 142, 189, 236],
+  "2A<<": [-55, -44, -33, -22, -11, 110, 11, 22, 33, 44, 55],
+  "3T<<": [-65, -52, -39, -26, -13, 130, 13, 26, 39, 52, 65],
+  "3S<<": [-65, -52, -39, -26, -13, 130, 13, 26, 39, 52, 65],
+  "3Lo<<": [-85, -68, -51, -34, -17, 170, 17, 34, 51, 68, 85],
+  "3F<<": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "3Lz<<": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "3Fe": [-212, -170, -127, -85, -42, 424, 42, 85, 127, 170, 212],
+  "3Fe<": [-159, -127, -95, -64, -32, 318, 32, 64, 95, 127, 159],
+  "3Fe<<": [-72, -58, -43, -29, -14, 144, 14, 29, 43, 58, 72],
+  "3Lze": [-236, -189, -142, -94, -47, 472, 47, 94, 142, 189, 236],
+  "3Lze<": [-177, -142, -106, -71, -35, 354, 35, 71, 106, 142, 177],
+  "3Lze<<": [-84, -67, -50, -34, -17, 168, 17, 34, 50, 67, 84],
+  "4T": [-475, -380, -285, -190, -95, 950, 95, 190, 285, 380, 475],
+  "4S": [-485, -388, -291, -194, -97, 970, 97, 194, 291, 388, 485],
+  "4Lo": [-525, -420, -315, -210, -105, 1050, 105, 210, 315, 420, 525],
+  "4F": [-550, -440, -330, -220, -110, 1100, 110, 220, 330, 440, 550],
+  "4Lz": [-575, -460, -345, -230, -115, 1150, 115, 230, 345, 460, 575],
+  "4A": [-625, -500, -375, -250, -125, 1250, 125, 250, 375, 500, 625],
+  "3A<": [-320, -256, -192, -128, -64, 640, 64, 128, 192, 256, 320],
+  "4T<": [-380, -304, -228, -152, -76, 760, 76, 152, 228, 304, 380],
+  "4S<": [-388, -310, -233, -155, -78, 776, 78, 155, 233, 310, 388],
+  "4Lo<": [-420, -336, -252, -168, -84, 840, 84, 168, 252, 336, 420],
+  "4F<": [-440, -352, -264, -176, -88, 880, 88, 176, 264, 352, 440],
+  "4Lz<": [-460, -368, -276, -184, -92, 920, 92, 184, 276, 368, 460],
+  "3A<<": [-165, -132, -99, -66, -33, 330, 33, 66, 99, 132, 165],
+  "4T<<": [-210, -168, -126, -84, -42, 420, 42, 84, 126, 168, 210],
+  "4S<<": [-215, -172, -129, -86, -43, 430, 43, 86, 129, 172, 215],
+  "4Lo<<": [-245, -196, -147, -98, -49, 490, 49, 98, 147, 196, 245],
+  "4F<<": [-265, -212, -159, -106, -53, 530, 53, 106, 159, 212, 265],
+  "4Lz<<": [-295, -236, -177, -118, -59, 590, 59, 118, 177, 236, 295],
+  "4Fe": [-440, -352, -264, -176, -88, 880, 88, 176, 264, 352, 440],
+  "4Fe<": [-330, -264, -198, -132, -66, 660, 66, 132, 198, 264, 330],
+  "4Fe<<": [-212, -170, -127, -85, -42, 424, 42, 85, 127, 170, 212],
+  "4Lze": [-460, -368, -276, -184, -92, 920, 92, 184, 276, 368, 460],
+  "4Lze<": [-345, -276, -207, -138, -69, 690, 69, 138, 207, 276, 345],
+  "4Lze<<": [-236, -189, -142, -94, -47, 472, 47, 94, 142, 189, 236],
+  "4A<": [-500, -400, -300, -200, -100, 1000, 100, 200, 300, 400, 500],
+  "4A<<": [-400, -320, -240, -160, -80, 800, 80, 160, 240, 320, 400],
+  "USpB": [-60, -48, -36, -24, -12, 120, 12, 24, 36, 48, 60],
+  "USp1": [-70, -56, -42, -28, -14, 140, 14, 28, 42, 56, 70],
+  "USp2": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "USp3": [-115, -92, -69, -46, -23, 230, 23, 46, 69, 92, 115],
+  "USp4": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "LSpB": [-70, -56, -42, -28, -14, 140, 14, 28, 42, 56, 70],
+  "LSp1": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "LSp2": [-115, -92, -69, -46, -23, 230, 23, 46, 69, 92, 115],
+  "LSp3": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "LSp4": [-160, -128, -96, -64, -32, 320, 32, 64, 96, 128, 160],
+  "CSpB": [-65, -52, -39, -26, -13, 130, 13, 26, 39, 52, 65],
+  "CSp1": [-85, -68, -51, -34, -17, 170, 17, 34, 51, 68, 85],
+  "CSp2": [-110, -88, -66, -44, -22, 220, 22, 44, 66, 88, 110],
+  "CSp3": [-140, -112, -84, -56, -28, 280, 28, 56, 84, 112, 140],
+  "CSp4": [-155, -124, -93, -62, -31, 310, 31, 62, 93, 124, 155],
+  "SSpB": [-65, -52, -39, -26, -13, 130, 13, 26, 39, 52, 65],
+  "SSp1": [-80, -64, -48, -32, -16, 160, 16, 32, 48, 64, 80],
+  "SSp2": [-95, -76, -57, -38, -19, 190, 19, 38, 57, 76, 95],
+  "SSp3": [-125, -100, -75, -50, -25, 250, 25, 50, 75, 100, 125],
+  "SSp4": [-150, -120, -90, -60, -30, 300, 30, 60, 90, 120, 150],
+  "FUSpB": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FUSp1": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FUSp2": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FUSp3": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "FUSp4": [-175, -140, -105, -70, -35, 350, 35, 70, 105, 140, 175],
+  "FUSpBV": [-68, -54, -41, -27, -14, 135, 14, 27, 41, 54, 68],
+  "FUSp1V": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FUSp2V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FUSp3V": [-109, -87, -65, -44, -22, 218, 22, 44, 65, 87, 109],
+  "FUSp4V": [-132, -105, -79, -53, -26, 263, 26, 53, 79, 105, 132],
+  "FLSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FLSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FLSp2": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "FLSp3": [-175, -140, -105, -70, -35, 350, 35, 70, 105, 140, 175],
+  "FLSp4": [-190, -152, -114, -76, -38, 380, 38, 76, 114, 152, 190],
+  "FLSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FLSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FLSp2V": [-109, -87, -65, -44, -22, 218, 22, 44, 65, 87, 109],
+  "FLSp3V": [-132, -105, -79, -53, -26, 263, 26, 53, 79, 105, 132],
+  "FLSp4V": [-143, -114, -86, -57, -29, 285, 29, 57, 86, 114, 143],
+  "FCSpB": [-95, -76, -57, -38, -19, 190, 19, 38, 57, 76, 95],
+  "FCSp1": [-115, -92, -69, -46, -23, 230, 23, 46, 69, 92, 115],
+  "FCSp2": [-140, -112, -84, -56, -28, 280, 28, 56, 84, 112, 140],
+  "FCSp3": [-170, -136, -102, -68, -34, 340, 34, 68, 102, 136, 170],
+  "FCSp4": [-190, -152, -114, -76, -38, 380, 38, 76, 114, 152, 190],
+  "FCSpBV": [-72, -57, -43, -29, -14, 143, 14, 29, 43, 57, 72],
+  "FCSp1V": [-87, -69, -52, -35, -17, 173, 17, 35, 52, 69, 87],
+  "FCSp2V": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "FCSp3V": [-128, -102, -77, -51, -26, 255, 26, 51, 77, 102, 128],
+  "FCSp4V": [-143, -114, -86, -57, -29, 285, 29, 57, 86, 114, 143],
+  "FSSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FSSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FSSp2": [-140, -112, -84, -56, -28, 280, 28, 56, 84, 112, 140],
+  "FSSp3": [-155, -124, -93, -62, -31, 310, 31, 62, 93, 124, 155],
+  "FSSp4": [-180, -144, -108, -72, -36, 360, 36, 72, 108, 144, 180],
+  "FSSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FSSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FSSp2V": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "FSSp3V": [-117, -93, -70, -47, -23, 233, 23, 47, 70, 93, 117],
+  "FSSp4V": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "CUSpB": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "CUSp1": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "CUSp2": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "CUSp3": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "CUSp4": [-175, -140, -105, -70, -35, 350, 35, 70, 105, 140, 175],
+  "CUSpBV": [-68, -54, -41, -27, -14, 135, 14, 27, 41, 54, 68],
+  "CUSp1V": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "CUSp2V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "CUSp3V": [-109, -87, -65, -44, -22, 218, 22, 44, 65, 87, 109],
+  "CUSp4V": [-132, -105, -79, -53, -26, 263, 26, 53, 79, 105, 132],
+  "FCUSpB": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FCUSp1": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FCUSp2": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FCUSp3": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "FCUSp4": [-175, -140, -105, -70, -35, 350, 35, 70, 105, 140, 175],
+  "FCUSpBV": [-68, -54, -41, -27, -14, 135, 14, 27, 41, 54, 68],
+  "FCUSp1V": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FCUSp2V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FCUSp3V": [-109, -87, -65, -44, -22, 218, 22, 44, 65, 87, 109],
+  "FCUSp4V": [-132, -105, -79, -53, -26, 263, 26, 53, 79, 105, 132],
+  "CLSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "CLSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "CLSp2": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "CLSp3": [-175, -140, -105, -70, -35, 350, 35, 70, 105, 140, 175],
+  "CLSp4": [-190, -152, -114, -76, -38, 380, 38, 76, 114, 152, 190],
+  "CLSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "CLSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "CLSp2V": [-109, -87, -65, -44, -22, 218, 22, 44, 65, 87, 109],
+  "CLSp3V": [-132, -105, -79, -53, -26, 263, 26, 53, 79, 105, 132],
+  "CLSp4V": [-143, -114, -86, -57, -29, 285, 29, 57, 86, 114, 143],
+  "FCLSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FCLSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FCLSp2": [-145, -116, -87, -58, -29, 290, 29, 58, 87, 116, 145],
+  "FCLSp3": [-175, -140, -105, -70, -35, 350, 35, 70, 105, 140, 175],
+  "FCLSp4": [-190, -152, -114, -76, -38, 380, 38, 76, 114, 152, 190],
+  "FCLSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FCLSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FCLSp2V": [-109, -87, -65, -44, -22, 218, 22, 44, 65, 87, 109],
+  "FCLSp3V": [-132, -105, -79, -53, -26, 263, 26, 53, 79, 105, 132],
+  "FCLSp4V": [-143, -114, -86, -57, -29, 285, 29, 57, 86, 114, 143],
+  "CCSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "CCSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "CCSp2": [-140, -112, -84, -56, -28, 280, 28, 56, 84, 112, 140],
+  "CCSp3": [-170, -136, -102, -68, -34, 340, 34, 68, 102, 136, 170],
+  "CCSp4": [-190, -152, -114, -76, -38, 380, 38, 76, 114, 152, 190],
+  "CCSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "CCSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "CCSp2V": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "CCSp3V": [-128, -102, -77, -51, -26, 255, 26, 51, 77, 102, 128],
+  "CCSp4V": [-143, -114, -86, -57, -29, 285, 29, 57, 86, 114, 143],
+  "FCCSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FCCSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FCCSp2": [-140, -112, -84, -56, -28, 280, 28, 56, 84, 112, 140],
+  "FCCSp3": [-170, -136, -102, -68, -34, 340, 34, 68, 102, 136, 170],
+  "FCCSp4": [-190, -152, -114, -76, -38, 380, 38, 76, 114, 152, 190],
+  "FCCSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FCCSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FCCSp2V": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "FCCSp3V": [-128, -102, -77, -51, -26, 255, 26, 51, 77, 102, 128],
+  "FCCSp4V": [-143, -114, -86, -57, -29, 285, 29, 57, 86, 114, 143],
+  "CSSpB": [-95, -76, -57, -38, -19, 190, 19, 38, 57, 76, 95],
+  "CSSp1": [-115, -92, -69, -46, -23, 230, 23, 46, 69, 92, 115],
+  "CSSp2": [-140, -112, -84, -56, -28, 280, 28, 56, 84, 112, 140],
+  "CSSp3": [-155, -124, -93, -62, -31, 310, 31, 62, 93, 124, 155],
+  "CSSp4": [-180, -144, -108, -72, -36, 360, 36, 72, 108, 144, 180],
+  "CSSpBV": [-72, -57, -43, -29, -14, 143, 14, 29, 43, 57, 72],
+  "CSSp1V": [-87, -69, -52, -35, -17, 173, 17, 35, 52, 69, 87],
+  "CSSp2V": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "CSSp3V": [-117, -93, -70, -47, -23, 233, 23, 47, 70, 93, 117],
+  "CSSp4V": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "FCSSpB": [-95, -76, -57, -38, -19, 190, 19, 38, 57, 76, 95],
+  "FCSSp1": [-115, -92, -69, -46, -23, 230, 23, 46, 69, 92, 115],
+  "FCSSp2": [-140, -112, -84, -56, -28, 280, 28, 56, 84, 112, 140],
+  "FCSSp3": [-155, -124, -93, -62, -31, 310, 31, 62, 93, 124, 155],
+  "FCSSp4": [-180, -144, -108, -72, -36, 360, 36, 72, 108, 144, 180],
+  "FCSSpBV": [-72, -57, -43, -29, -14, 143, 14, 29, 43, 57, 72],
+  "FCSSp1V": [-87, -69, -52, -35, -17, 173, 17, 35, 52, 69, 87],
+  "FCSSp2V": [-105, -84, -63, -42, -21, 210, 21, 42, 63, 84, 105],
+  "FCSSp3V": [-117, -93, -70, -47, -23, 233, 23, 47, 70, 93, 117],
+  "FCSSp4V": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "CoSpB": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "CoSp1": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "CoSp2": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "CoSp3": [-150, -120, -90, -60, -30, 300, 30, 60, 90, 120, 150],
+  "CoSp4": [-180, -144, -108, -72, -36, 360, 36, 72, 108, 144, 180],
+  "CoSpBV": [-68, -54, -41, -27, -14, 135, 14, 27, 41, 54, 68],
+  "CoSp1V": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "CoSp2V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "CoSp3V": [-113, -90, -68, -45, -23, 225, 23, 45, 68, 90, 113],
+  "CoSp4V": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "FCoSpB": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FCoSp1": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FCoSp2": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FCoSp3": [-150, -120, -90, -60, -30, 300, 30, 60, 90, 120, 150],
+  "FCoSp4": [-180, -144, -108, -72, -36, 360, 36, 72, 108, 144, 180],
+  "FCoSpBV": [-68, -54, -41, -27, -14, 135, 14, 27, 41, 54, 68],
+  "FCoSp1V": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FCoSp2V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FCoSp3V": [-113, -90, -68, -45, -23, 225, 23, 45, 68, 90, 113],
+  "FCoSp4V": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "CCoSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "CCoSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "CCoSp2": [-150, -120, -90, -60, -30, 300, 30, 60, 90, 120, 150],
+  "CCoSp3": [-180, -144, -108, -72, -36, 360, 36, 72, 108, 144, 180],
+  "CCoSp4": [-210, -168, -126, -84, -42, 420, 42, 84, 126, 168, 210],
+  "CCoSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "CCoSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "CCoSp2V": [-113, -90, -68, -45, -23, 225, 23, 45, 68, 90, 113],
+  "CCoSp3V": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "CCoSp4V": [-158, -126, -95, -63, -32, 315, 32, 63, 95, 126, 158],
+  "FCCoSpB": [-100, -80, -60, -40, -20, 200, 20, 40, 60, 80, 100],
+  "FCCoSp1": [-120, -96, -72, -48, -24, 240, 24, 48, 72, 96, 120],
+  "FCCoSp2": [-150, -120, -90, -60, -30, 300, 30, 60, 90, 120, 150],
+  "FCCoSp3": [-180, -144, -108, -72, -36, 360, 36, 72, 108, 144, 180],
+  "FCCoSp4": [-210, -168, -126, -84, -42, 420, 42, 84, 126, 168, 210],
+  "FCCoSpBV": [-75, -60, -45, -30, -15, 150, 15, 30, 45, 60, 75],
+  "FCCoSp1V": [-90, -72, -54, -36, -18, 180, 18, 36, 54, 72, 90],
+  "FCCoSp2V": [-113, -90, -68, -45, -23, 225, 23, 45, 68, 90, 113],
+  "FCCoSp3V": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "FCCoSp4V": [-158, -126, -95, -63, -32, 315, 32, 63, 95, 126, 158],
+  "StSqB": [-80, -64, -48, -32, -16, 160, 16, 32, 48, 64, 80],
+  "StSq1": [-95, -76, -57, -38, -19, 190, 19, 38, 57, 76, 95],
+  "StSq2": [-135, -108, -81, -54, -27, 270, 27, 54, 81, 108, 135],
+  "StSq3": [-175, -140, -105, -70, -35, 350, 35, 70, 105, 140, 175],
+  "StSq4": [-205, -164, -123, -82, -41, 410, 41, 82, 123, 164, 205],
+  "ChSq1": [-250, -200, -150, -100, -50, 350, 50, 100, 150, 200, 250],
+  "ChSp1": [-250, -200, -150, -100, -50, 350, 50, 100, 150, 200, 250]
+};
+</script>
+<script>// All scores are stored in hundredths, including the GOE lookup.
+const types = ['ジャンプ','スピン','ステップ等'];
+const category = c => /^\d|^Eu$/.test(c) ? 0 : /^(Ch|St)/.test(c) ? 2 : 1;
+function points(row) {
+  const tables = row.codes.map(code => scale[code]);
+  const highest = tables.reduce((a,b) => a[5] >= b[5] ? a : b);
+  const raw = tables.reduce((sum,t) => sum+t[5],0);
+  const base = row.bonus ? Math.round(raw*11/10) : raw;
+  const goe = row.grade ? highest[row.grade+5] : 0;
+  return {base,goe,total:base+goe};
+}
+const cents = n => Math.round(n*100);
+function totals(p) {
+  const rows = p.rows.map(points);
+  const base = rows.reduce((s,r)=>s+r.base,0);
+  const goe = rows.reduce((s,r)=>s+r.goe,0);
+  const pcs = Math.round(p.pcs.reduce((s,v)=>s+cents(v),0)*cents(p.factor)/100);
+  return {base,goe,tes:base+goe,pcs,total:base+goe+pcs-cents(p.loss)};
+}
+const validNumber = (n,max,min=0) => Number.isFinite(n) && n>=min && n<=max && cents(n)/100===n;
+function validPlan(p) {
+  return p && typeof p.name==='string' && p.name.length<=45 &&
+    validNumber(p.target,999) && validNumber(p.loss,99) && validNumber(p.factor,10,.01) &&
+    Array.isArray(p.pcs) && p.pcs.length===3 && p.pcs.every(v=>validNumber(v,10)) &&
+    Array.isArray(p.rows) && p.rows.length<=50 && p.rows.every(r=>
+      r && typeof r.bonus==='boolean' && Number.isInteger(r.grade) && Math.abs(r.grade)<=5 &&
+      Array.isArray(r.codes) && r.codes.length>0 && r.codes.length<=3 &&
+      r.codes.every((c,i)=>typeof c==='string' && Object.hasOwn(scale,c) &&
+        (c!=='Eu'||(i===1 && r.codes.length===3)) &&
+        (!category(c)||(!r.bonus && r.codes.length===1))));
+}
+</script>
+<script>'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => (n/100).toFixed(2);
+const signed = n => (n>0?'+':'')+fmt(n);
+const mark = g => g>0?'+'+g:String(g);
+const escapeText = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const option = (value,text,selected=false) => new Option(text,value,false,selected);
+const grades = () => Array.from({length:11},(_,i)=>option(i-5,mark(i-5),i===5));
+const empty = () => ({name:'新しい構成',rows:[],pcs:[0,0,0],factor:1.2,target:0,loss:0});
+const example = () => ({...empty(),name:'フリー A（構成例）',target:30,pcs:[3,3.25,3.5],
+  rows:['1A','2S+1T','SSp1','1Lz+1Lo','CSpB','1F','ChSq1','1A+1T','CCoSp1'].map((s,i)=>({
+    codes:s.split('+'),grade:[1,0,1,0,0,1,1,0,0][i],bonus:false}))});
+const key='skatepoints.v2';
+let plans=[example()], index=0, compare=-1, undo=[], canSave=true;
+try {
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved){
+    if(!Array.isArray(saved.plans)||!saved.plans.every(validPlan)||!Number.isInteger(saved.index)||!saved.plans[saved.index]) throw Error();
+    plans=saved.plans;
+    index=saved.index;
+    if(Number.isInteger(saved.compare)&&plans[saved.compare]&&saved.compare!==index)compare=saved.compare;
+  }
+} catch { canSave=false; }
+const current=()=>plans[index];
+function save(){
+  try{
+    if(!canSave)throw Error();
+    localStorage.setItem(key,JSON.stringify({plans,index,compare}));
+    $('status').textContent='✓ 自動保存済み';
+  }catch{$('status').textContent='未保存・JSONで保存してください';}
+}
+function remember(){
+  undo.push(structuredClone(current()));
+  if(undo.length>30)undo.shift();
+}
+function summary(){
+  const p=current(), s=totals(p), gap=cents(p.target)-s.total;
+  $('score').textContent=fmt(s.total);
+  $('split').innerHTML=['技術点 TES','構成点 PCS','減点'].map((v,i)=>'<div>'+v+'<b>'+fmt([s.tes,s.pcs,cents(p.loss)][i])+'</b></div>').join('');
+  $('goal').textContent=p.target?'目標 '+fmt(cents(p.target))+'　'+(gap>0?'あと '+fmt(gap):'達成！ +'+fmt(-gap)):'目標点を設定できます';
+  $('meter').value=p.target?s.total/p.target:0;
+  $('delta').textContent=compare<0?'基礎点 '+fmt(s.base)+'　GOE '+signed(s.goe):plans[compare].name+' 比　'+signed(s.total-totals(plans[compare]).total);
+  $('pcs').textContent=fmt(s.pcs);
+  $('tes').textContent='TES　'+fmt(s.tes);
+  $('undo').disabled=!undo.length;
+  save();
+}
+function render(){
+  const p=current();
+  $('plans').replaceChildren();
+  $('compare').replaceChildren(option(-1,'比較しない'));
+  plans.forEach((plan,i)=>{
+    const name=(i+1)+'. '+(plan.name||'無題');
+    $('plans').add(option(i,name,i===index));
+    if(i!==index)$('compare').add(option(i,name,compare===i));
+  });
+  $('remove').disabled=plans.length===1;
+  for(const id of ['name','factor','loss','target'])$(id).value=p[id];
+  p.pcs.forEach((v,i)=>$('pcs'+i).value=v);
+  $('counts').textContent=p.rows.length+' 要素';
+  $('list').innerHTML=p.rows.length?'<div class="row headings"><span>#</span><span>要素 / 編集</span><span>基礎点</span><span>GOE</span><span>加減点</span><span>得点</span><span>順序</span></div>':'<p class="empty">「＋ 要素を追加」から最初の技を選んでください。</p>';
+  p.rows.forEach((r,i)=>{
+    const v=points(r),div=document.createElement('div'),kind=category(r.codes[0]);
+    div.className='row type'+kind;
+    div.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small><button class="code"></button><span>'+fmt(v.base)+'</span><select aria-label="要素'+(i+1)+' GOE"></select><span class="'+(v.goe<0?'neg':'pos')+'">'+signed(v.goe)+'</span><b>'+fmt(v.total)+'</b><div class="arrows"><button aria-label="上へ">↑</button><button aria-label="下へ">↓</button></div>';
+    const code=div.querySelector('.code');
+    code.textContent=r.codes.join('+')+(r.bonus?' ×':'');
+    code.onclick=()=>edit(i);
+    const select=div.querySelector('select');
+    select.replaceChildren(...grades());
+    select.value=r.grade;
+    select.onchange=()=>{remember();r.grade=+select.value;render();};
+    div.querySelectorAll('.arrows button').forEach((btn,k)=>{
+      const j=i+(k?1:-1);
+      btn.disabled=!p.rows[j];
+      btn.onclick=()=>{remember();[p.rows[i],p.rows[j]]=[p.rows[j],p.rows[i]];render();};
+    });
+    $('list').append(div);
+  });
+  summary();
+}
+function switchTo(i,ref=-1){index=i;compare=ref;undo=[];render();}
+function append(plan,ref=-1){plans.push(plan);switchTo(plans.length-1,ref);}
+$('newPlan').onclick=()=>append(empty());
+$('duplicate').onclick=()=>append({...structuredClone(current()),name:current().name.slice(0,40)+' コピー'},index);
+$('sample').onclick=()=>append(example());
+$('plans').onchange=e=>switchTo(+e.target.value);
+$('compare').onchange=e=>{compare=+e.target.value;summary();};
+$('remove').onclick=()=>{if(plans.length>1&&confirm('この構成を削除しますか？')){plans.splice(index,1);switchTo(0);}};
+$('undo').onclick=()=>{if(undo.length){plans[index]=undo.pop();render();}};
+$('name').oninput=e=>{
+  current().name=e.target.value;
+  $('plans').selectedOptions[0].text=(index+1)+'. '+(current().name||'無題');
+  save();
+};
+$('fields').innerHTML=['構成 CO','プレゼンテーション PR','スケーティング SS'].map((s,i)=>'<label class="field">'+s+'<input type="number" id="pcs'+i+'" min="0" max="10" step=".01"></label>').join('');
+document.querySelectorAll('input[type=number]').forEach(input=>{
+  const k=input.id, isPCS=k.startsWith('pcs');
+  input.onfocus=()=>{input.select();};
+  input.oninput=()=>{
+    if(!input.value||!input.validity.valid)return;
+    if(isPCS)current().pcs[+k.at(-1)]=+input.value;
+    else current()[k]=+input.value;
+    summary();
+  };
+  input.onblur=()=>{
+    if(!input.value||!input.validity.valid){
+      input.value=isPCS?current().pcs[+k.at(-1)]:current()[k];
+      $('status').textContent='範囲外の入力を元に戻しました';
+    }
+  };
+});
+let editing,kind,draft;
+const jumps=Object.keys(scale).filter(c=>/^\d/.test(c)&&!/[e<]/.test(c));
+const spins=Object.keys(scale).filter(c=>/SpB$/.test(c));
+const steps=Object.keys(scale).filter(c=>category(c)===2);
+$('grade').replaceChildren(...grades());
+function picker(label,values,selected,changed){
+  const field=document.createElement('label'),select=document.createElement('select');
+  field.textContent=label;
+  for(const v of values)select.add(option(v,v||'なし',selected===v));
+  select.onchange=()=>{changed(select.value);choices();};
+  field.append(select);
+  return field;
+}
+function choices(){
+  const area=$('choices'),codes=draft.codes;
+  area.replaceChildren();
+  $('tabs').replaceChildren(...types.map((t,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=t;btn.className=i===kind?'active':'';
+    btn.onclick=()=>{if(i!==kind){kind=i;draft.codes=[['1A','SSp1','ChSq1'][i]];draft.bonus=false;choices();}};
+    return btn;
+  }));
+  if(kind===0){
+    for(let i=0;i<Math.min(codes.length+1,3);i++){
+      const line=document.createElement('div'),code=codes[i]||'',base=code.replace(/[e<]/g,'');
+      line.className='pair';
+      line.append(picker((i+1)+'本目',i?['',...jumps,...(i===1?['Eu']:[])]:jumps,base,v=>{
+        if(v)codes[i]=v;
+        else codes.splice(i);
+      }));
+      if(code&&base!=='Eu')line.append(picker('判定',['通常','<','<<','e','e<','e<<'].filter(v=>v==='通常'||Object.hasOwn(scale,base+v)),code.slice(base.length)||'通常',v=>codes[i]=base+(v==='通常'?'':v)));
+      area.append(line);
+    }
+  }else if(kind===1){
+    const base=codes[0].split('Sp')[0]+'Sp',lvl=codes[0].slice(base.length);
+    area.className='pair';
+    area.append(picker('種類',spins.map(c=>c.slice(0,-1)),base,v=>codes[0]=v+(scale[v+lvl]?lvl:'B')),
+      picker('レベル',Object.keys(scale).filter(c=>c.startsWith(base)).map(c=>c.slice(base.length)),lvl,v=>codes[0]=base+v));
+  }else area.append(picker('ステップ / コレオ',steps,codes[0],v=>codes[0]=v));
+  if(kind!==1)area.className='';
+  $('bonusLabel').hidden=kind!==0;
+  $('bonus').checked=draft.bonus;
+  preview();
+}
+function preview(){
+  const s=points(draft),diff=s.total-(editing<0?0:points(current().rows[editing]).total);
+  $('apply').disabled=draft.codes.at(-1)==='Eu';
+  $('preview').textContent=$('apply').disabled?'Eu の後に3本目を選んでください':'基礎点 '+fmt(s.base)+'　GOE '+signed(s.goe)+'　＝ '+fmt(s.total)+' 点'+(editing<0?'':'（差 '+signed(diff)+'）');
+}
+function edit(i){
+  editing=i;
+  draft=i<0?{codes:['1A'],grade:0,bonus:false}:structuredClone(current().rows[i]);
+  kind=category(draft.codes[0]);
+  $('title').textContent=i<0?'要素を追加':'要素 '+(i+1)+' を編集';
+  $('deleteRow').hidden=i<0;
+  $('grade').value=draft.grade;
+  choices();
+  $('editor').showModal();
+}
+$('bonus').onchange=e=>{draft.bonus=e.target.checked;preview();};
+$('grade').onchange=e=>{draft.grade=+e.target.value;preview();};
+$('add').onclick=()=>current().rows.length<50?edit(-1):alert('構成は最大50要素です');
+$('apply').onclick=()=>{
+  remember();
+  current().rows[editing<0?current().rows.length:editing]=draft;
+  $('editor').close();render();
+};
+$('deleteRow').onclick=()=>{remember();current().rows.splice(editing,1);$('editor').close();render();};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('share').onclick=()=>{
+  const p=current(),s=totals(p);
+  $('report').value=[p.name+' / SkatePoints 2026–27 試算',...p.rows.map((r,i)=>(i+1)+'. '+r.codes.join('+')+(r.bonus?' ×1.1':'')+' GOE '+mark(r.grade)+' → '+fmt(points(r).total)),
+    'TES '+fmt(s.tes),'PCS '+p.pcs.join(' / ')+' × '+p.factor+' → '+fmt(s.pcs),'減点 '+p.loss,'合計 '+fmt(s.total)+'　目標 '+p.target].join('\n');
+  $('copy').textContent='文章をコピー';
+  $('output').showModal();
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('report').value);$('copy').textContent='コピー済み';}
+  catch{$('report').select();$('copy').textContent='選択中・手動でコピー';}
+};
+$('print').onclick=()=>{$('output').close();window.print();};
+$('download').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(current())],{type:'application/json'}));
+  a.download='SkatePoints-'+current().name+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+$('openFile').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  try{
+    if(f.size>100000)throw Error();
+    const p=JSON.parse(await f.text());
+    if(!validPlan(p))throw Error();
+    $('output').close();append(p);
+  }catch{alert('この版で保存した構成JSONを選んでください。');}
+  e.target.value='';
+};
+render();
+</script>
+</body></html>
